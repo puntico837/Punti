@@ -30,6 +30,19 @@ jobs:
           test -x "$ANDROID_HOME/build-tools/36.0.0/apksigner"
       - name: Compilar y analizar
         run: gradle --no-daemon :app:assembleDebug :app:lintDebug
+      - name: Mostrar diagnóstico completo de Lint
+        if: ${{ always() }}
+        run: |
+          find app/build -name 'lint-results-debug.txt' -type f -print -exec cat {} \; || true
+      - name: Guardar informes de Lint
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: Cafe-Raiz-informes-lint
+          if-no-files-found: warn
+          path: |
+            app/build/reports/lint-results-debug.*
+            app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt
       - name: Verificar firma y nivel objetivo
         run: |
           set -eu
