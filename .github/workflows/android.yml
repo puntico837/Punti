@@ -7,20 +7,27 @@ permissions:
   contents: read
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '8.13'
-      - name: Instalar SDK 36
+      - name: Configurar herramientas Android
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
+      - name: Comprobar SDK 36
         run: |
-          sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+          command -v sdkmanager
+          sdkmanager --version
+          test -f "$ANDROID_HOME/platforms/android-36/android.jar"
+          test -x "$ANDROID_HOME/build-tools/36.0.0/apksigner"
       - name: Compilar y analizar
         run: gradle --no-daemon :app:assembleDebug :app:lintDebug
       - name: Verificar firma y nivel objetivo
@@ -33,9 +40,10 @@ jobs:
           grep -F "targetSdkVersion:'36'" apk-info.txt
           cp "$APK" Cafe-Raiz-2.0-prueba.apk
           sha256sum Cafe-Raiz-2.0-prueba.apk > SHA256SUMS.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Cafe-Raiz-2.0-prueba
+          if-no-files-found: error
           path: |
             Cafe-Raiz-2.0-prueba.apk
             apk-info.txt
