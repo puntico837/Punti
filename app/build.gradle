@@ -13,6 +13,17 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+    lint {
+        abortOnError true
+        textReport true
+        showAll true
+        xmlReport true
+        htmlReport true
+    }
     buildTypes { release { minifyEnabled false } }
 }
-dependencies { implementation 'androidx.webkit:webkit:1.14.0' }
+dependencies {
+    implementation 'androidx.webkit:webkit:1.14.0'
+    implementation 'androidx.activity:activity:1.11.0'
+    implementation 'androidx.core:core:1.17.0'
+}
